@@ -1,15 +1,12 @@
-const { describe, beforeEach, afterEach, it } = require("node:test");
+const { describe, beforeEach, it } = require("node:test");
 const assert = require("node:assert/strict");
 describe("Literal recovery in julia", () => {
   let editor;
-  beforeEach(async () => {
-    await lumine.packages.activatePackage("language-julia");
-    editor = await lumine.workspace.open();
-    editor.setGrammar(lumine.grammars.grammarForScopeName("source.julia"));
+  beforeEach(async (t) => {
+    editor = await globalThis.grammarFixtures.open(t, "language-julia", "source.julia");
     editor.update({ tabLength: 4, softTabs: true });
     await editor.whenGrammarSettled();
   });
-  afterEach(() => editor?.destroy());
 
   async function enterAfter(source, columns) {
     editor.setText(source);
