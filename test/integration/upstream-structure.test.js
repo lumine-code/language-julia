@@ -1,3 +1,5 @@
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 describe("Julia upstream structural queries", () => {
   let editor;
 
@@ -12,38 +14,39 @@ describe("Julia upstream structural queries", () => {
 
   it("folds and indents unindented blocks including branch bodies", async () => {
     editor.setText("function greet(name)\nif name\nreturn name\nelse\nreturn nothing\nend\nend");
-    expect(await editor.whenGrammarSettled()).toBe(true);
-    expect(editor.languageMode.tree.rootNode.hasError).toBe(false);
-    expect(editor.isFoldableAtBufferRow(0)).toBe(true);
+    assert.equal(await editor.whenGrammarSettled(), true);
+    assert.equal(editor.languageMode.tree.rootNode.hasError, false);
+    assert.equal(editor.isFoldableAtBufferRow(0), true);
     await editor.autoIndentBufferRows(0, 6);
-    expect([1, 2, 3, 4, 5, 6].map((row) => editor.indentationForBufferRow(row))).toEqual([
-      1, 2, 1, 2, 1, 0,
-    ]);
+    assert.deepEqual(
+      [1, 2, 3, 4, 5, 6].map((row) => editor.indentationForBufferRow(row)),
+      [1, 2, 1, 2, 1, 0],
+    );
   });
 
   it("injects docstrings, explicit markdown, regex and commands without ordinary strings", async () => {
     editor.setText(
       '"""**Function docs**"""\nfunction greet()\nend\npattern = r"[a-z]+"\nreadme = md"**Hello**"\ncmd = `echo hello`\nplain = "[ordinary]"\n',
     );
-    expect(await editor.whenGrammarSettled()).toBe(true);
+    assert.equal(await editor.whenGrammarSettled(), true);
     const scopes = (row, col) =>
       editor.scopeDescriptorForBufferPosition([row, col]).getScopesArray();
-    expect(scopes(0, 6)).toContain("source.gfm");
-    expect(scopes(3, 14)).toContain("source.regexp");
-    expect(scopes(4, 15)).toContain("source.gfm");
-    expect(scopes(5, 8)).toContain("source.shell");
-    expect(scopes(6, 11)).not.toContain("source.regexp");
-    expect(scopes(6, 11)).not.toContain("source.gfm");
+    assert.ok(scopes(0, 6).includes("source.gfm"));
+    assert.ok(scopes(3, 14).includes("source.regexp"));
+    assert.ok(scopes(4, 15).includes("source.gfm"));
+    assert.ok(scopes(5, 8).includes("source.shell"));
+    assert.ok(!scopes(6, 11).includes("source.regexp"));
+    assert.ok(!scopes(6, 11).includes("source.gfm"));
   });
 
   it("keeps Julia interpolation outside shell content", async () => {
     editor.setText("cmd = `echo $name`\n");
-    expect(await editor.whenGrammarSettled()).toBe(true);
-    expect(editor.scopeDescriptorForBufferPosition([0, 8]).getScopesArray()).toContain(
-      "source.shell",
+    assert.equal(await editor.whenGrammarSettled(), true);
+    assert.ok(
+      editor.scopeDescriptorForBufferPosition([0, 8]).getScopesArray().includes("source.shell"),
     );
-    expect(editor.scopeDescriptorForBufferPosition([0, 13]).getScopesArray()).not.toContain(
-      "source.shell",
+    assert.ok(
+      !editor.scopeDescriptorForBufferPosition([0, 13]).getScopesArray().includes("source.shell"),
     );
   });
 });

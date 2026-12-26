@@ -1,3 +1,5 @@
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 describe("Julia Tree-sitter docstrings", () => {
   let editor;
 
@@ -17,7 +19,7 @@ target()`);
   it("recognizes docstrings with leaf-rooted sibling checks", () => {
     const functionScopes = editor.scopeDescriptorForBufferPosition([0, 1]).getScopesArray();
     const callScopes = editor.scopeDescriptorForBufferPosition([3, 1]).getScopesArray();
-    expect(functionScopes).toContain("string.quoted.docstring.julia");
-    expect(callScopes).toContain("string.quoted.docstring.julia");
+    assert.ok(functionScopes.includes("string.quoted.docstring.julia"));
+    assert.ok(callScopes.includes("string.quoted.docstring.julia"));
   });
 });
